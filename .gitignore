@@ -42,3 +42,6 @@ aura_stats_output.json
 # Proxy files
 proxy.py
 start_proxy.bat
+
+# Streamlit secrets (contains API keys)
+.streamlit/secrets.toml

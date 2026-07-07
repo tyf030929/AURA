@@ -563,7 +563,9 @@ elif page == "📝 模块7: 总结":
         d = st.session_state.data
         meta, eq = d['meta'], d['module2_equipment']
         srv, fault, maint = d['module3_service_overview'], d['module4_fault_analysis'], d['module5_maintenance']
+        roi = d['module6_roi']
 
+        # 静态模板（默认）
         summary_draft = f"""## 服务亮点总结
 
 ### 一、服务覆盖
@@ -585,6 +587,92 @@ elif page == "📝 模块7: 总结":
 ### 五、下一年展望
 （此部分需工程师补充）
 """
+
+        # AI 文案生成区域
+        st.divider()
+        st.subheader("🤖 AI 文案生成")
+
+        from llm_service import create_llm_service
+        llm = create_llm_service()
+
+        if llm is None:
+            st.info("💡 LLM 服务未配置。请在 `.streamlit/secrets.toml` 中配置 LLM_API_KEY。")
+        else:
+            col1, col2 = st.columns([1, 1])
+            with col1:
+                if st.button("🚀 AI 生成总结文案", type="primary", use_container_width=True, key="m7_ai_gen"):
+                    with st.spinner("AI 正在分析数据并生成文案..."):
+                        try:
+                            ai_result = llm.generate_summary(d)
+                            st.session_state.manual_data['ai_summary'] = ai_result
+                            st.success("✅ AI 文案生成完成！")
+                        except Exception as e:
+                            st.error(f"❌ AI 生成失败: {str(e)}")
+
+            with col2:
+                if st.button("🔄 重新生成", use_container_width=True, key="m7_ai_regenerate"):
+                    with st.spinner("AI 正在重新生成文案..."):
+                        try:
+                            ai_result = llm.generate_summary(d)
+                            st.session_state.manual_data['ai_summary'] = ai_result
+                            st.success("✅ AI 文案已更新！")
+                        except Exception as e:
+                            st.error(f"❌ AI 生成失败: {str(e)}")
+
+            # 显示 AI 生成的文案
+            ai_summary = st.session_state.manual_data.get('ai_summary', {})
+            if ai_summary:
+                st.divider()
+                st.subheader("AI 生成结果预览")
+
+                tab1, tab2, tab3, tab4 = st.tabs(["服务亮点", "关键发现", "改进建议", "年度展望"])
+
+                with tab1:
+                    highlights = ai_summary.get('highlights', '')
+                    if highlights:
+                        st.markdown(highlights)
+                    else:
+                        st.info("暂无内容")
+
+                with tab2:
+                    findings = ai_summary.get('findings', '')
+                    if findings:
+                        st.markdown(findings)
+                    else:
+                        st.info("暂无内容")
+
+                with tab3:
+                    suggestions = ai_summary.get('suggestions', '')
+                    if suggestions:
+                        st.markdown(suggestions)
+                    else:
+                        st.info("暂无内容")
+
+                with tab4:
+                    outlook = ai_summary.get('outlook', '')
+                    if outlook:
+                        st.markdown(outlook)
+                    else:
+                        st.info("暂无内容")
+
+                # 合并 AI 文案到编辑区
+                if st.button("✅ 使用 AI 文案", use_container_width=True, key="m7_use_ai"):
+                    ai_text = "## 服务亮点总结\n\n"
+                    if ai_summary.get('highlights'):
+                        ai_text += "### 一、服务亮点\n" + ai_summary['highlights'] + "\n\n"
+                    if ai_summary.get('findings'):
+                        ai_text += "### 二、关键发现\n" + ai_summary['findings'] + "\n\n"
+                    if ai_summary.get('suggestions'):
+                        ai_text += "### 三、改进建议\n" + ai_summary['suggestions'] + "\n\n"
+                    if ai_summary.get('outlook'):
+                        ai_text += "### 四、下一年展望\n" + ai_summary['outlook'] + "\n"
+                    st.session_state.manual_data['summary'] = ai_text
+                    st.success("✅ AI 文案已应用到编辑区")
+                    st.rerun()
+
+        # 编辑区
+        st.divider()
+        st.subheader("📝 编辑总结内容")
         edited = st.text_area("编辑总结内容", value=st.session_state.manual_data.get('summary', summary_draft), height=400, key="m7_summary")
         if st.button("保存总结", key="save_summary"):
             st.session_state.manual_data['summary'] = edited
