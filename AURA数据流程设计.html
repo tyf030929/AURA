@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AURA 数据流程设计</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:#f5f7fa;color:#1a1a2e;line-height:1.6}
+.container{max-width:1200px;margin:0 auto;padding:24px}
+h1{font-size:24px;font-weight:700;color:#0f3460;margin-bottom:4px}
+h2{font-size:18px;font-weight:600;margin:24px 0 12px;color:#16213e;border-bottom:2px solid #e94560;padding-bottom:4px}
+h3{font-size:15px;font-weight:600;margin:16px 0 8px;color:#0f3460}
+.subtitle{color:#666;font-size:12px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;margin:8px 0;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+th{background:#f0f4f8;color:#16213e;font-weight:600;text-align:left;padding:8px 10px;font-size:12px}
+td{padding:8px 10px;border-bottom:1px solid #eee;font-size:12px;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.flow{display:flex;align-items:center;gap:8px;margin:12px 0;flex-wrap:wrap}
+.flow-step{background:#e3f2fd;border:1px solid #90caf9;border-radius:8px;padding:10px 14px;font-size:13px;font-weight:600;color:#1565c0;min-width:120px;text-align:center}
+.flow-arrow{font-size:20px;color:#90caf9}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-auto{background:#c8e6c9;color:#2e7d32}
+.badge-review{background:#fff3e0;color:#e65100}
+.badge-manual{background:#ffcdd2;color:#c62828}
+.badge-fixed{background:#e3f2fd;color:#1565c0}
+.tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;margin:1px 2px}
+.tag-read{background:#c8e6c9;color:#2e7d32}
+.tag-edit{background:#fff3e0;color:#e65100}
+.tag-hide{background:#e0e0e0;color:#616161}
+.grid{display:grid;gap:12px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+.highlight{background:#fffde7;padding:10px 14px;border-radius:6px;border-left:4px solid #fdd835;margin:10px 0;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>AURA 数据流程设计</h1>
+<p class="subtitle">核心原则：自动统计 → 人工审核修改确认 → 输出最终报告 ｜ 2026-07-06</p>
+
+<div class="highlight">
+<strong>工作流：</strong>系统自动读取 SFDC 数据并统计 → 工程师在界面上逐项审核、修改、补充 → 确认无误后点击"生成报告" → 输出标准化客户服务档案
+</div>
+
+<h2>应用交互流程</h2>
+<div class="flow">
+<div class="flow-step">上传 Excel</div>
+<span class="flow-arrow">→</span>
+<div class="flow-step">自动解析统计</div>
+<span class="flow-arrow">→</span>
+<div class="flow-step">展示统计结果<br><small>（可编辑表格）</small></div>
+<span class="flow-arrow">→</span>
+<div class="flow-step">人工审核修改<br>补充手动字段</div>
+<span class="flow-arrow">→</span>
+<div class="flow-step">确认生成</div>
+<span class="flow-arrow">→</span>
+<div class="flow-step">输出报告<br><small>PDF / PPT</small></div>
+</div>
+
+<h2>各模块数据处理流程</h2>
+
+<h3>模块1：服务介绍</h3>
+<table>
+<tr><th>子模块</th><th>内容</th><th>数据来源</th><th>处理方式</th><th>可编辑</th><th>可隐藏</th></tr>
+<tr>
+<td>Cytiva 服务介绍</td>
+<td>官方标准文案（服务定位、理念、范围、核心能力）</td>
+<td>官方服务文档</td>
+<td><span class="badge badge-fixed">固定模板</span> 预置，无动态数据</td>
+<td><span class="tag tag-read">N</span></td>
+<td><span class="tag tag-read">N</span></td>
+</tr>
+<tr>
+<td>Service Offering Portfolio</td>
+<td>esscare / fullcare / sitecare 三档介绍</td>
+<td>官方服务文档</td>
+<td><span class="badge badge-fixed">固定模板</span> 预置</td>
+<td><span class="tag tag-read">N</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>服务团队与资质介绍</td>
+<td>团队资质、仓储情况、人员部署</td>
+<td>官方服务文档</td>
+<td><span class="badge badge-review">人工编辑</span> 预置模板，工程师可修改</td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+</table>
+
+<h3>模块2：设备清单</h3>
+<table>
+<tr><th>子模块</th><th>统计内容</th><th>数据来源</th><th>处理方式</th><th>可编辑</th><th>可隐藏</th></tr>
+<tr>
+<td>设备资产全景</td>
+<td>设备总台数、设备资产总表（序列号、型号、年限、产线）、按产线/部门分布</td>
+<td>Summary 表: Installed Product, IP Description</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工审核</span> 确认设备清单准确性</td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-read">N</span></td>
+</tr>
+<tr>
+<td>设备使用年限分布</td>
+<td>按区间统计（新/1-3年/3-5年/5年+）、老龄化占比、风险建议</td>
+<td>Summary 表 + 装机日期</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工审核</span> 风险建议</td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>设备合同覆盖情况</td>
+<td>合同覆盖/未覆盖台数、合同类型/起止日期、POS设备、到期预警</td>
+<td>Summary 表: Service Contract</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工审核</span> 合同信息准确性</td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+</table>
+
+<h3>模块3：服务总览</h3>
+<table>
+<tr><th>子模块</th><th>统计内容</th><th>数据来源</th><th>处理方式</th><th>可编辑</th><th>可隐藏</th></tr>
+<tr>
+<td>服务状况总览</td>
+<td>累计总工单数</td>
+<td>Summary 表: Work Order Number</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工确认</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-read">N</span></td>
+</tr>
+<tr>
+<td>服务工单分类统计</td>
+<td>按类型（安装/维修/保养等）统计数量、占比</td>
+<td>Summary 表: Work Order Type</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工确认</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>工单趋势</td>
+<td>近五年工单数量与类型变化趋势</td>
+<td>Summary 表: Created Date + Work Order Type</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工确认</span>（时间范围可调）</td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>客户 KPI</td>
+<td>FTF、Customer Downtime、Onsite Response Time、客户满意度、within SLA</td>
+<td>SFDC 数据 + <span class="badge badge-manual">人工录入</span></td>
+<td><span class="badge badge-auto">自动统计</span> 可获取的 KPI → <span class="badge badge-manual">人工录入</span> 缺失的 KPI → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+</table>
+
+<h3>模块4：故障分析</h3>
+<table>
+<tr><th>子模块</th><th>统计内容</th><th>数据来源</th><th>处理方式</th><th>可编辑</th><th>可隐藏</th></tr>
+<tr>
+<td>历史故障分析</td>
+<td>故障总次数、故障设备台数、故障设备占比</td>
+<td>Summary 表: WO Type=Repair</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工确认</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>故障与年限趋势</td>
+<td>设备使用年限与故障次数关联</td>
+<td>Summary 表 + 官方数据</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>高频故障类型与根因</td>
+<td>按 problem type 分类、故障根因、现象、处理方式</td>
+<td>SFDC 抓取 + <span class="badge badge-manual">人工补充</span></td>
+<td><span class="badge badge-auto">自动统计</span> 故障分类 → <span class="badge badge-manual">工程师手动录入</span> 根因分析 → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>紧急和 Highlight Case</td>
+<td>非工作时间工单识别、Highlight Case</td>
+<td>SFDC 抓取 + <span class="badge badge-manual">人工补充</span></td>
+<td><span class="badge badge-auto">AI 识别</span> 非工作时间工单 → <span class="badge badge-review">ZM 识别</span> Highlight Case → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+</table>
+
+<h3>模块5：维护保养</h3>
+<table>
+<tr><th>子模块</th><th>统计内容</th><th>数据来源</th><th>处理方式</th><th>可编辑</th><th>可隐藏</th></tr>
+<tr>
+<td>维护保养计划执行</td>
+<td>计划总数、已/未执行数量、完成率、配件费用、人工费用</td>
+<td>Summary 表: WO Type=PM</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工确认</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-read">N</span></td>
+</tr>
+<tr>
+<td>保养发现的问题</td>
+<td>设备隐患、异常、潜在故障，按类型分类</td>
+<td><span class="badge badge-manual">ZM 手动录入</span></td>
+<td><span class="badge badge-manual">工程师手动录入</span> → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>不做保养风险分析</td>
+<td>脱保风险说明（故障增多、老化、成本上升、停机延长）</td>
+<td>通用标准文档 + <span class="badge badge-manual">人工输入</span></td>
+<td><span class="badge badge-fixed">固定模板</span> 标准文案 → <span class="badge badge-manual">ZM 结合客户情况修改</span> → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>维护保养建议</td>
+<td>日常维护建议、下一年度专项计划、优化方案</td>
+<td>TS 标准维护文件 + <span class="badge badge-manual">人工输入</span></td>
+<td><span class="badge badge-fixed">引用模板</span> TS 标准 → <span class="badge badge-manual">工程师编写</span> 下年计划 → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+</table>
+
+<h3>模块6：ROI</h3>
+<table>
+<tr><th>子模块</th><th>统计内容</th><th>数据来源</th><th>处理方式</th><th>可编辑</th><th>可隐藏</th></tr>
+<tr>
+<td>保内维修配件清单</td>
+<td>配件名称、规格、数量、金额</td>
+<td>parts 表</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工审核</span>（价格可调整）</td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-read">N</span></td>
+</tr>
+<tr>
+<td>服务投入总成本</td>
+<td>维保、维修、技术服务、人工等全品类成本</td>
+<td>consumption 表</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工审核</span>（价格可调整）</td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-read">N</span></td>
+</tr>
+<tr>
+<td>减少停机回报</td>
+<td>(有保养故障率-无保养故障率) × customer downtime × 单位产值</td>
+<td>固定值 + SFDC + <span class="badge badge-manual">销售录入</span></td>
+<td><span class="badge badge-auto">自动计算</span> → <span class="badge badge-manual">销售录入单位产值</span> → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>降低维修成本回报</td>
+<td>(有保养故障率-无保养故障率) × 单次维修平均金额</td>
+<td>固定值</td>
+<td><span class="badge badge-auto">自动计算</span> → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>延长设备寿命价值</td>
+<td>设备生命周期标准，核算延长年限对应年度价值</td>
+<td>设备价值核算标准</td>
+<td><span class="badge badge-auto">自动计算</span> → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>ROI 整体计算</td>
+<td>总投入、各项收益、ROI、综合分析</td>
+<td>以上汇总</td>
+<td><span class="badge badge-auto">自动计算</span> → <span class="badge badge-review">人工审核</span> 分析文案</td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>保外维修金额趋势</td>
+<td>保外维修总金额、变化趋势</td>
+<td>consumption 表</td>
+<td><span class="badge badge-auto">自动统计</span> → <span class="badge badge-review">人工确认</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+<tr>
+<td>降本增效分析</td>
+<td>保外配件保养额外折扣</td>
+<td>service sales 提供</td>
+<td><span class="badge badge-manual">人工录入</span> → <span class="badge badge-review">人工审核</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+</table>
+
+<h3>模块7：总结</h3>
+<table>
+<tr><th>子模块</th><th>内容</th><th>处理方式</th><th>可编辑</th><th>可隐藏</th></tr>
+<tr>
+<td>服务亮点总结</td>
+<td>AI 自动整理前六大模块，生成服务亮点总结</td>
+<td><span class="badge badge-auto">AI 生成</span> → <span class="badge badge-review">人工编辑、删减、补充</span> → <span class="badge badge-review">确认</span></td>
+<td><span class="tag tag-edit">Y</span></td>
+<td><span class="tag tag-hide">Y</span></td>
+</tr>
+</table>
+
+<h2>Streamlit 界面设计</h2>
+
+<div class="grid grid-3">
+<div class="card">
+<h3>Step 1: 上传数据</h3>
+<ul style="font-size:12px;padding-left:16px;">
+<li>上传 SFDC Excel 文件</li>
+<li>自动识别三张 Sheet</li>
+<li>显示数据概览（行数、字段、时间范围）</li>
+</ul>
+</div>
+<div class="card">
+<h3>Step 2: 审核统计结果</h3>
+<ul style="font-size:12px;padding-left:16px;">
+<li>7 个模块分别展示统计结果</li>
+<li>每个数据表可直接编辑</li>
+<li>支持时间范围筛选</li>
+<li>模块显隐开关</li>
+</ul>
+</div>
+<div class="card">
+<h3>Step 3: 补充手动字段</h3>
+<ul style="font-size:12px;padding-left:16px;">
+<li>高亮标记需人工填写的字段</li>
+<li>故障根因、保养问题、Highlight Case</li>
+<li>单位产值、降本增效数据</li>
+<li>下一年维保策略</li>
+</ul>
+</div>
+</div>
+
+<div class="card">
+<h3>Step 4: 确认生成</h3>
+<ul style="font-size:12px;padding-left:16px;">
+<li>一键生成标准化客户服务档案</li>
+<li>导出 PDF / PPT 格式</li>
+<li>保养工单批量打包下载</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

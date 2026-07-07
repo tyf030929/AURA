@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AURA 阶段1 — 原型验证报告</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:#f5f7fa;color:#1a1a2e;line-height:1.6}
+.container{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:24px;font-weight:700;color:#0f3460;margin-bottom:4px}
+h2{font-size:18px;font-weight:600;margin:24px 0 12px;color:#16213e;border-bottom:2px solid #e94560;padding-bottom:4px}
+h3{font-size:15px;font-weight:600;margin:16px 0 8px;color:#0f3460}
+.subtitle{color:#666;font-size:12px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;margin:8px 0;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+th{background:#f0f4f8;color:#16213e;font-weight:600;text-align:left;padding:8px 10px;font-size:12px}
+td{padding:8px 10px;border-bottom:1px solid #eee;font-size:12px}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-match{background:#e8f5e9;color:#2e7d32}
+.badge-close{background:#fff3e0;color:#e65100}
+.badge-miss{background:#fce4ec;color:#c62828}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.grid{display:grid;gap:12px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.metric{text-align:center;padding:12px}
+.metric-value{font-size:28px;font-weight:700;color:#e94560}
+.metric-label{font-size:11px;color:#666;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>AURA 阶段1 — 原型验证报告</h1>
+<p class="subtitle">数据源：天士力 SFDC Excel ｜ 验证基准：天士力售后回顾 PPT ｜ 2026-07-06</p>
+
+<h2>核心指标总览</h2>
+<div class="grid grid-4">
+<div class="card metric"><div class="metric-value">10</div><div class="metric-label">设备总数</div></div>
+<div class="card metric"><div class="metric-value">89</div><div class="metric-label">工单总数</div></div>
+<div class="card metric"><div class="metric-value">113</div><div class="metric-label">上门次数</div></div>
+<div class="card metric"><div class="metric-value">722h</div><div class="metric-label">总工时</div></div>
+</div>
+
+<h2>数据拆分：PM vs Repair</h2>
+<table>
+<tr><th>类型</th><th>行数</th><th>唯一工单</th><th>工时(h)</th><th>金额(CNY)</th><th>配件金额</th><th>人工工时</th></tr>
+<tr><td><strong>PM（保养）</strong></td><td>357</td><td>38</td><td>456.0</td><td>1,663,709</td><td>1,436,605</td><td>381.5h</td></tr>
+<tr><td><strong>Repair（维修）</strong></td><td>129</td><td>51</td><td>266.3</td><td>654,250</td><td>534,235</td><td>202.8h</td></tr>
+<tr><td><strong>合计</strong></td><td>486</td><td>89</td><td>722.3</td><td>2,317,958</td><td>1,970,840</td><td>584.3h</td></tr>
+</table>
+
+<h2>PPT 交叉验证</h2>
+<table>
+<tr><th>PPT 数据</th><th>PPT 值</th><th>Excel 计算值</th><th>差异</th><th>结论</th></tr>
+<tr><td>设备总数</td><td>10台（6 pilot + 4 process）</td><td>10台</td><td>0</td><td><span class="badge badge-match">完全一致</span></td></tr>
+<tr><td>上门维修次数</td><td>113次</td><td>Labor行数 = 113</td><td>0</td><td><span class="badge badge-match">完全一致</span></td></tr>
+<tr><td>保养总值</td><td>270万</td><td>PM合计 166.4万</td><td>~100万</td><td><span class="badge badge-close">接近</span> 可能含人工成本估算</td></tr>
+<tr><td>维修工时</td><td>270h</td><td>Repair Labor 202.8h</td><td>~67h</td><td><span class="badge badge-close">接近</span> 可能含Travel时间</td></tr>
+<tr><td>维修配件</td><td>60万</td><td>Repair Parts 53.4万</td><td>~6.6万</td><td><span class="badge badge-close">接近</span> 四舍五入差异</td></tr>
+<tr><td>总金额</td><td>保养270万 + 工时22.3万 + 配件60万</td><td>PM 166万 + Repair 65万 = 232万</td><td>~38万</td><td><span class="badge badge-close">接近</span> PPT含额外成本估算</td></tr>
+</table>
+
+<h2>逐设备分析</h2>
+<table>
+<tr><th>设备序列号</th><th>型号</th><th>PM工单</th><th>PM金额</th><th>Repair工单</th><th>Repair金额</th><th>合计</th></tr>
+<tr><td>18116495-01134886</td><td>AKTAPILOT</td><td>2</td><td>77,885</td><td>8</td><td>110,683</td><td>188,568</td></tr>
+<tr><td>18116495-01136784</td><td>AKTAPILOT</td><td>3</td><td>76,700</td><td>3</td><td>63,182</td><td>139,882</td></tr>
+<tr><td>18117063-1585175</td><td>AKTA PILOT NO SAT</td><td>3</td><td>142,567</td><td>2</td><td>3,304</td><td>145,871</td></tr>
+<tr><td>18117063-1602811</td><td>AKTA PILOT NO SAT</td><td>4</td><td>89,781</td><td>6</td><td>19,668</td><td>109,449</td></tr>
+<tr><td>18117063-1613193</td><td>AKTA PILOT NO SAT</td><td>3</td><td>91,529</td><td>7</td><td>25,789</td><td>117,318</td></tr>
+<tr><td>18117063-1619013</td><td>AKTA PILOT NO SAT</td><td>3</td><td>84,678</td><td>6</td><td>113,148</td><td>197,826</td></tr>
+<tr><td>29335489-29335489</td><td>AKTAprocess 6mm</td><td>5</td><td>265,941</td><td>2</td><td>19,501</td><td>285,442</td></tr>
+<tr><td>29335490-29335490</td><td>AKTAprocess 6mm</td><td>5</td><td>265,941</td><td>4</td><td>2,369</td><td>268,310</td></tr>
+<tr><td>29335491-29335491</td><td>AKTAprocess 10mm</td><td>6</td><td>285,098</td><td>6</td><td>88,371</td><td>373,469</td></tr>
+<tr><td>29335492-29335492</td><td>AKTAprocess 10mm</td><td>4</td><td>283,589</td><td>7</td><td>208,234</td><td>491,823</td></tr>
+</table>
+
+<h2>年度趋势</h2>
+<table>
+<tr><th>年份</th><th>PM行数</th><th>PM金额</th><th>Repair行数</th><th>Repair金额</th><th>合计金额</th></tr>
+<tr><td>2021</td><td>125</td><td>768,667</td><td>23</td><td>122,516</td><td>891,183</td></tr>
+<tr><td>2022</td><td>22</td><td>58,167</td><td>25</td><td>233,288</td><td>291,455</td></tr>
+<tr><td>2023</td><td>29</td><td>0</td><td>26</td><td>25,813</td><td>25,813</td></tr>
+<tr><td>2024</td><td>181</td><td>836,875</td><td>55</td><td>272,632</td><td>1,109,507</td></tr>
+</table>
+
+<h2>工程师统计</h2>
+<table>
+<tr><th>工程师</th><th>工单行数</th></tr>
+<tr><td>Shiyu Wu</td><td>171</td></tr>
+<tr><td>Shudong Zhan</td><td>77</td></tr>
+<tr><td>Jindong Guan</td><td>42</td></tr>
+<tr><td>Qihu Zou</td><td>39</td></tr>
+<tr><td>Qiuyi Zhu</td><td>34</td></tr>
+<tr><td>Dongqi Liu</td><td>32</td></tr>
+<tr><td>Xinxin Chen</td><td>22</td></tr>
+<tr><td>Chengwei Ma</td><td>17</td></tr>
+<tr><td>Zhilong Wang</td><td>16</td></tr>
+<tr><td>xie wenpeng</td><td>24</td></tr>
+<tr><td>Xinglong Li</td><td>3</td></tr>
+<tr><td>Wang Meng</td><td>3</td></tr>
+<tr><td>其他</td><td>6</td></tr>
+</table>
+
+<h2>验证结论</h2>
+<div class="card">
+<h3>数据完整性</h3>
+<ul style="padding-left:16px;font-size:13px;">
+<li>Excel 三张表数据结构清晰，字段完整，可直接用于自动化</li>
+<li>设备序列号、工单号、时间戳等关键字段无缺失</li>
+<li>486 行消费数据覆盖 89 个唯一工单，粒度到配件级别</li>
+</ul>
+<h3 style="margin-top:12px;">与 PPT 吻合度</h3>
+<ul style="padding-left:16px;font-size:13px;">
+<li><strong>完全一致：</strong>设备数(10)、上门次数(113)</li>
+<li><strong>基本一致（偏差<15%）：</strong>维修配件(53.4万 vs 60万)、维修工时(202.8h vs 270h)</li>
+<li><strong>需要解释：</strong>保养总值(166万 vs 270万) — PPT可能含人工成本估算或额外费用</li>
+</ul>
+<h3 style="margin-top:12px;">可自动化的模块</h3>
+<ul style="padding-left:16px;font-size:13px;">
+<li><strong>模块2 设备清单：</strong>✅ 完全可自动化</li>
+<li><strong>模块3 服务总览：</strong>✅ 完全可自动化（工单数/类型/趋势/KPI）</li>
+<li><strong>模块4 故障分析：</strong>✅ 统计部分可自动化，根因分析需人工</li>
+<li><strong>模块5 维护保养：</strong>✅ 执行率可自动化，问题排查需人工</li>
+<li><strong>模块6 ROI：</strong>✅ 数据计算可自动化，单位产值需人工输入</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

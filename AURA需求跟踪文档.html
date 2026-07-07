@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA 需求跟踪文档</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f5f7fa; color: #1a1a2e; line-height: 1.6; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 26px; font-weight: 700; color: #0f3460; margin-bottom: 4px; }
+h2 { font-size: 20px; font-weight: 600; margin: 28px 0 14px; color: #16213e; border-bottom: 2px solid #e94560; padding-bottom: 6px; }
+.subtitle { color: #666; font-size: 13px; margin-bottom: 20px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+th { background: #f0f4f8; color: #16213e; font-weight: 600; text-align: left; padding: 10px 12px; font-size: 13px; }
+td { padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 13px; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+.badge-pending { background: #fff3e0; color: #e65100; }
+.badge-done { background: #e8f5e9; color: #2e7d32; }
+.badge-discuss { background: #e3f2fd; color: #1565c0; }
+.badge-new { background: #fce4ec; color: #c62828; }
+.card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.card-title { font-size: 15px; font-weight: 600; color: #0f3460; margin-bottom: 10px; }
+.confirmed { background: #f9fdf9; border-left: 4px solid #4caf50; padding: 12px 16px; border-radius: 6px; margin: 10px 0; }
+.confirmed li { margin: 4px 0; font-size: 13px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.dot-green { background: #4caf50; }
+.dot-orange { background: #ff9800; }
+.dot-red { background: #f44336; }
+.dot-blue { background: #2196f3; }
+.footer { text-align: center; margin: 32px 0; color: #999; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>AURA 需求跟踪文档</h1>
+<p class="subtitle">实时更新 ｜ 最后更新：2026-07-06 11:12 ｜ 状态：🟢 进行中</p>
+
+<h2>已确认决策</h2>
+<div class="confirmed">
+<ul>
+<li><strong>技术框架：</strong>Streamlit（Python 全栈，Vibe Coding 友好）</li>
+<li><strong>LLM：</strong>先用 Mimo 模型测试，后续可能切换其他模型或本地部署</li>
+<li><strong>部署：</strong>先部署到 Streamlit Cloud，后续可迁移内网</li>
+<li><strong>验收标准：</strong>满足 AURA 项目需求表全部内容 + 生成类似齐鲁制药的标准化客户服务档案</li>
+</ul>
+</div>
+
+<h2>待提供文件与信息</h2>
+
+<table>
+<thead>
+<tr>
+<th style="width:40px;">#</th>
+<th style="width:90px;">类别</th>
+<th>需求内容</th>
+<th style="width:80px;">优先级</th>
+<th style="width:70px;">状态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+
+<tr>
+<td>1</td>
+<td><span class="dot dot-red"></span>品牌规范</td>
+<td><strong>Cytiva Logo 文件</strong>（SVG/PNG 高清版）</td>
+<td><span class="badge badge-pending">必须</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>报告封面和页眉使用</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td><span class="dot dot-red"></span>品牌规范</td>
+<td><strong>Cytiva 品牌色值</strong>（主色、辅色、强调色的 HEX/RGB 值）</td>
+<td><span class="badge badge-pending">必须</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>报告配色方案、图表色系</td>
+</tr>
+
+<tr>
+<td>3</td>
+<td><span class="dot dot-red"></span>品牌规范</td>
+<td><strong>Cytiva 字体规范</strong>（中英文字体名称及使用规则）</td>
+<td><span class="badge badge-pending">必须</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>报告排版使用</td>
+</tr>
+
+<tr>
+<td>4</td>
+<td><span class="dot dot-red"></span>品牌规范</td>
+<td><strong>Cytiva VI 视觉识别规范文档</strong>（如有完整版）</td>
+<td><span class="badge badge-discuss">可选</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>确保报告风格与品牌一致</td>
+</tr>
+
+<tr>
+<td>5</td>
+<td><span class="dot dot-orange"></span>官方文档</td>
+<td><strong>Cytiva 服务介绍文档</strong>（esscare / fullcare / sitecare 三档服务的标准文案）</td>
+<td><span class="badge badge-pending">必须</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>报告模块1"服务介绍"的固定内容，用于预置模板文案</td>
+</tr>
+
+<tr>
+<td>6</td>
+<td><span class="dot dot-orange"></span>官方文档</td>
+<td><strong>Cytiva 服务团队与资质介绍</strong>（团队人数、认证、仓库分布等）</td>
+<td><span class="badge badge-discuss">可选</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>报告模块1可选子模块</td>
+</tr>
+
+<tr>
+<td>7</td>
+<td><span class="dot dot-orange"></span>官方文档</td>
+<td><strong>TS 标准维护文件</strong>（设备日常维护保养标准操作，保养 FAB）</td>
+<td><span class="badge badge-pending">必须</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>报告模块5"维护保养建议"引用内容</td>
+</tr>
+
+<tr>
+<td>8</td>
+<td><span class="dot dot-orange"></span>官方文档</td>
+<td><strong>设备价值核算标准</strong>（延长设备使用寿命的年度价值计算依据）</td>
+<td><span class="badge badge-pending">必须</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>报告模块6"量化延长设备生命周期价值"的计算基础</td>
+</tr>
+
+<tr>
+<td>9</td>
+<td><span class="dot dot-orange"></span>参考模板</td>
+<td><strong>齐鲁制药 PDF 完整可编辑版本</strong>（当前 PDF 为扫描/导出版，需要提取文案和排版细节）</td>
+<td><span class="badge badge-pending">必须</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>对标模板的排版风格、文案措辞、图表样式</td>
+</tr>
+
+<tr>
+<td>10</td>
+<td><span class="dot dot-blue"></span>数据常量</td>
+<td><strong>有保养故障率 vs 无保养故障率</strong>的固定比值</td>
+<td><span class="badge badge-pending">必须</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>ROI 计算公式的核心参数。需求表中标注为"固定值"，需确认具体数值</td>
+</tr>
+
+<tr>
+<td>11</td>
+<td><span class="dot dot-blue"></span>数据常量</td>
+<td><strong>单次维修平均金额</strong>参考值</td>
+<td><span class="badge badge-discuss">可选</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>ROI 中"降低紧急维修成本"计算使用，可从历史数据推算</td>
+</tr>
+
+<tr>
+<td>12</td>
+<td><span class="dot dot-blue"></span>数据常量</td>
+<td><strong>保外配件保养额外折扣率</strong></td>
+<td><span class="badge badge-discuss">可选</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>模块6"降本增效分析"使用，由 service sales 提供</td>
+</tr>
+
+<tr>
+<td>13</td>
+<td><span class="dot dot-purple"></span>业务规则</td>
+<td><strong>工程师手动补充字段清单</strong>（哪些字段需要工程师在界面上填写）</td>
+<td><span class="badge badge-pending">必须</span></td>
+<td><span class="badge badge-discuss">待讨论</span></td>
+<td>需与上级讨论后确认。初步梳理：故障根因、保养发现的问题、Highlight Case、单位产值、下一年维保策略</td>
+</tr>
+
+<tr>
+<td>14</td>
+<td><span class="dot dot-purple"></span>业务规则</td>
+<td><strong>合同预警天数默认值</strong>（到期合同自动标红的提前天数）</td>
+<td><span class="badge badge-discuss">可选</span></td>
+<td><span class="badge badge-pending">待确认</span></td>
+<td>模块2"设备合同覆盖情况"中使用，建议默认 90 天</td>
+</tr>
+
+<tr>
+<td>15</td>
+<td><span class="dot dot-purple"></span>业务规则</td>
+<td><strong>KPI 全国对比基准数据</strong>（FTF、Downtime、Onsite Response Time、within SLA 的全国平均值）</td>
+<td><span class="badge badge-discuss">可选</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>模块3"重点客户KPI与全国对比"使用</td>
+</tr>
+
+<tr>
+<td>16</td>
+<td><span class="dot dot-green"></span>测试数据</td>
+<td><strong>其他客户的 SFDC 原始数据</strong>（至少1份，用于多客户适配测试）</td>
+<td><span class="badge badge-discuss">可选</span></td>
+<td><span class="badge badge-pending">待提供</span></td>
+<td>验证系统的多客户复用能力</td>
+</tr>
+
+</tbody>
+</table>
+
+<h2>需求统计</h2>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin:12px 0;">
+<div class="card" style="text-align:center;">
+<div style="font-size:28px;font-weight:700;color:#e65100;">8</div>
+<div style="font-size:12px;color:#666;">待提供</div>
+</div>
+<div class="card" style="text-align:center;">
+<div style="font-size:28px;font-weight:700;color:#1565c0;">4</div>
+<div style="font-size:12px;color:#666;">待讨论/确认</div>
+</div>
+<div class="card" style="text-align:center;">
+<div style="font-size:28px;font-weight:700;color:#9e9e9e;">4</div>
+<div style="font-size:12px;color:#666;">可选</div>
+</div>
+<div class="card" style="text-align:center;">
+<div style="font-size:28px;font-weight:700;color:#4caf50;">0</div>
+<div style="font-size:12px;color:#666;">已完成</div>
+</div>
+</div>
+
+<h2>需求依赖关系</h2>
+
+<div class="card">
+<div class="card-title">哪些需求阻塞哪些开发阶段</div>
+<table>
+<tr><th>开发阶段</th><th>阻塞需求（必须先完成）</th><th>非阻塞（可并行）</th></tr>
+<tr>
+<td>阶段1：原型验证</td>
+<td>无（天士力数据已有）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>阶段2：Web 应用搭建</td>
+<td>#13 工程师手动补充字段清单</td>
+<td>#14 合同预警天数</td>
+</tr>
+<tr>
+<td>阶段3：AI 文案生成</td>
+<td>#5 Cytiva 服务介绍文档、#7 TS 标准维护文件、#9 齐鲁制药可编辑版</td>
+<td>#6 服务团队介绍</td>
+</tr>
+<tr>
+<td>阶段4：报告排版导出</td>
+<td>#1 Logo、#2 品牌色、#3 字体规范</td>
+<td>#4 VI 完整规范</td>
+</tr>
+<tr>
+<td>阶段5：测试上线</td>
+<td>#10 故障率比值</td>
+<td>#11 维修金额、#12 折扣率、#15 KPI基准、#16 其他客户数据</td>
+</tr>
+</table>
+</div>
+
+<div class="footer">
+AURA Requirements Tracker v1.0 ｜ 本文档随项目进展实时更新
+</div>
+
+</div>
+</body>
+</html>

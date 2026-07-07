@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA 项目计划书</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f5f7fa; color: #1a1a2e; line-height: 1.6; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; color: #0f3460; }
+h2 { font-size: 22px; font-weight: 600; margin: 32px 0 16px; color: #16213e; border-bottom: 2px solid #e94560; padding-bottom: 8px; }
+h3 { font-size: 18px; font-weight: 600; margin: 20px 0 12px; color: #0f3460; }
+.subtitle { color: #666; font-size: 14px; margin-bottom: 24px; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.badge-blue { background: #e3f2fd; color: #1565c0; }
+.badge-green { background: #e8f5e9; color: #2e7d32; }
+.badge-orange { background: #fff3e0; color: #e65100; }
+.badge-red { background: #fce4ec; color: #c62828; }
+.badge-purple { background: #f3e5f5; color: #6a1b9a; }
+.card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.card-title { font-size: 16px; font-weight: 600; color: #0f3460; margin-bottom: 12px; }
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: 1fr 1fr; }
+.grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.metric { text-align: center; padding: 16px; }
+.metric-value { font-size: 32px; font-weight: 700; color: #e94560; }
+.metric-label { font-size: 13px; color: #666; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+th { background: #f0f4f8; color: #16213e; font-weight: 600; text-align: left; padding: 10px 12px; font-size: 13px; }
+td { padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+tr:hover { background: #f8f9ff; }
+.timeline { position: relative; padding-left: 40px; }
+.timeline::before { content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 2px; background: #e0e0e0; }
+.step { position: relative; margin-bottom: 24px; }
+.step-marker { position: absolute; left: -40px; top: 0; width: 30px; height: 30px; border-radius: 50%; background: #e94560; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+.step-title { font-size: 16px; font-weight: 600; color: #0f3460; margin-bottom: 6px; }
+.step-text { font-size: 14px; color: #444; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+.compare-box { padding: 16px; border-radius: 8px; }
+.compare-left { background: #fff3e0; border-left: 4px solid #ff9800; }
+.compare-right { background: #e8f5e9; border-left: 4px solid #4caf50; }
+ul { padding-left: 20px; margin: 8px 0; }
+li { margin: 4px 0; font-size: 14px; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 11px; margin-right: 4px; }
+.tag-auto { background: #c8e6c9; color: #2e7d32; }
+.tag-manual { background: #ffccbc; color: #bf360c; }
+.tag-ai { background: #b3e5fc; color: #01579b; }
+.highlight { background: #fffde7; padding: 12px 16px; border-radius: 8px; border-left: 4px solid #fdd835; margin: 12px 0; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.dot-green { background: #4caf50; }
+.dot-orange { background: #ff9800; }
+.dot-red { background: #f44336; }
+.dot-blue { background: #2196f3; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>AURA 项目计划书</h1>
+<p class="subtitle">AI-驱动的标准化客户服务档案生成系统 ｜ 版本 1.0 ｜ 2026-07-06</p>
+
+<div class="grid grid-4" style="margin-bottom:24px;">
+<div class="card metric"><div class="metric-value">7</div><div class="metric-label">报告模块</div></div>
+<div class="card metric"><div class="metric-value">Web</div><div class="metric-label">交付形式</div></div>
+<div class="card metric"><div class="metric-value">Vibe Coding</div><div class="metric-label">开发方式</div></div>
+<div class="card metric"><div class="metric-value">多客户</div><div class="metric-label">复用能力</div></div>
+</div>
+
+<h2>一、项目理解总结</h2>
+
+<div class="card">
+<div class="card-title">核心目标</div>
+<p>构建一个 <strong>Web 端 AI Agent</strong>，工程师上传 SFDC 原始数据表后，系统自动解析、计算、生成标准化客户服务档案。整个开发过程采用 <strong>Vibe Coding</strong>（AI 辅助 + 自然语言驱动），全程无需编程背景。</p>
+</div>
+
+<div class="grid grid-2">
+<div class="card">
+<div class="card-title">输入：原始数据</div>
+<ul>
+<li><strong>Summary 表</strong>（341行）— 工单总览：设备序列号、工单号、类型、时间、状态</li>
+<li><strong>consumption 表</strong>（487行）— 消耗明细：工时、配件、费用、工程师信息</li>
+<li><strong>parts 表</strong>（261行）— 配件清单：备件编号、数量、价格</li>
+<li><strong>工程师手动补充</strong> — 故障根因、保养问题、Highlight Case 等</li>
+</ul>
+</div>
+<div class="card">
+<div class="card-title">输出：服务档案（7 大模块）</div>
+<ul>
+<li><span class="badge badge-green">自动</span> 设备清单 — 从 SFDC 数据自动提取</li>
+<li><span class="badge badge-green">自动</span> 服务总览 — 工单统计、KPI 计算</li>
+<li><span class="badge badge-green">自动</span> 故障分析 — 故障次数、类型分布</li>
+<li><span class="badge badge-green">自动</span> 维护保养 — 保养计划执行率</li>
+<li><span class="badge badge-green">自动</span> ROI 分析 — 投入产出计算</li>
+<li><span class="badge badge-orange">AI+人工</span> 总结 — AI 生成 + 人工审核</li>
+<li><span class="badge badge-blue">固定</span> 服务介绍 — 标准模板文案</li>
+</ul>
+</div>
+</div>
+
+<h2>二、三个参考文件分析</h2>
+
+<div class="grid grid-3">
+<div class="card">
+<div class="card-title">📄 齐鲁制药 PDF <span class="badge badge-purple">参考模板</span></div>
+<p style="font-size:13px;color:#666;">梅特勒-托利多制作的 Power BI 报告，13 页</p>
+<table>
+<tr><th>模块</th><th>内容</th></tr>
+<tr><td>服务介绍</td><td>BasicCare/StandardCare/ComprehensiveCare 三档</td></tr>
+<tr><td>设备清单</td><td>134 台设备，按产品线/年限/采购时间分布</td></tr>
+<tr><td>服务总览</td><td>70 次服务，按类型和年份统计</td></tr>
+<tr><td>故障分析</td><td>20 次故障，按产品线/年限/维修类型分析</td></tr>
+<tr><td>热线服务</td><td>119 次热线，在线解决率 54.6%</td></tr>
+<tr><td>设备保养</td><td>保养工单详情 + 服务报告</td></tr>
+<tr><td>ROI 分析</td><td>合同金额 vs 服务金额对比</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="card-title">📊 天士力 Excel <span class="badge badge-blue">原始数据</span></div>
+<p style="font-size:13px;color:#666;">SFDC 导出，天士力生物医药股份有限公司</p>
+<table>
+<tr><th>Sheet</th><th>行数</th><th>关键字段</th></tr>
+<tr><td>Summary</td><td>341</td><td>设备、工单号、类型(PM/Repair)、时间、状态</td></tr>
+<tr><td>consumption</td><td>487</td><td>工程师、服务团队、配件、工时、价格</td></tr>
+<tr><td>parts</td><td>261</td><td>备件编号、数量、总价格</td></tr>
+</table>
+<p style="margin-top:8px;font-size:12px;">设备：AKTA PILOT × 4 + AKTA PILOT NO SAT × 2 + AKTAprocess 6mm × 2 + AKTAprocess 10mm × 2 = <strong>10 台</strong></p>
+</div>
+
+<div class="card">
+<div class="card-title">📑 天士力 PPT <span class="badge badge-orange">现有报告</span></div>
+<p style="font-size:13px;color:#666;">手工制作，15 页，目前的标准做法</p>
+<table>
+<tr><th>页面</th><th>内容</th></tr>
+<tr><td>设备清单</td><td>10 台设备列表 + 装机日期</td></tr>
+<tr><td>服务质量</td><td>非工作日紧急响应、国庆/周末驰援</td></tr>
+<tr><td>价值总览</td><td>保养 270 万、维修 113 次/270h、配件 60 万</td></tr>
+<tr><td>从维修到预防</td><td>泵皮带预防更换、柱杠材质升级</td></tr>
+<tr><td>故障分类</td><td>耗材/保养/硬件/使用问题</td></tr>
+<tr><td>常见问题</td><td>泵皮带老化×3、紫外×4、气泡传感器×2</td></tr>
+</table>
+</div>
+</div>
+
+<div class="highlight">
+<strong>关键差异：</strong>齐鲁制药模板是梅特勒-托利多（称重/分析仪器）的格式，你们是 Cytiva（AKTA 纯化设备）。需要 <strong>复用结构和排版思路</strong>，但数据维度和文案内容要适配 Cytiva 业务。
+</div>
+
+<h2>三、数据映射关系</h2>
+
+<div class="card">
+<div class="card-title">原始数据 → 报告模块映射</div>
+<table>
+<tr><th>报告模块</th><th>数据来源</th><th>处理方式</th><th>是否需人工</th></tr>
+<tr>
+<td>1. 服务介绍</td>
+<td>固定模板文案</td>
+<td>预置 Cytiva 官方介绍，可编辑</td>
+<td>首次配置</td>
+</tr>
+<tr>
+<td>2. 设备清单</td>
+<td>Summary 表 → Installed Product + IP Description + Installed Date</td>
+<td>自动去重、统计台数、按产品线/年限分组</td>
+<td>否</td>
+</tr>
+<tr>
+<td>3. 服务总览</td>
+<td>Summary 表 → Work Order Type + Created/Completed Date</td>
+<td>自动统计工单数、分类、趋势</td>
+<td>否</td>
+</tr>
+<tr>
+<td>4. 故障分析</td>
+<td>Summary 表(WO Type=Repair) + consumption 表</td>
+<td>自动统计故障次数/设备；根因分析需工程师填写</td>
+<td>部分（根因、Highlight Case）</td>
+</tr>
+<tr>
+<td>5. 维护保养</td>
+<td>Summary 表(WO Type=PM) + consumption 表</td>
+<td>自动统计保养执行率；发现的问题需工程师录入</td>
+<td>部分（问题排查）</td>
+</tr>
+<tr>
+<td>6. ROI</td>
+<td>consumption 表(Total Line Price) + parts 表</td>
+<td>自动计算投入/产出/ROI；单位产值需销售录入</td>
+<td>部分（单位产值）</td>
+</tr>
+<tr>
+<td>7. 总结</td>
+<td>前 6 模块汇总</td>
+<td>AI 自动生成服务亮点文案</td>
+<td>审核确认</td>
+</tr>
+</table>
+</div>
+
+<h2>四、开发计划（5 阶段）</h2>
+
+<div class="timeline">
+
+<div class="step">
+<span class="step-marker">1</span>
+<div class="step-body">
+<div class="step-title">第一阶段：原型验证 <span class="badge badge-blue">2-3 天</span></div>
+<div class="step-text">
+<p><strong>目标：</strong>用天士力的真实数据，验证从 Excel 到报告的自动化可行性。</p>
+<ul>
+<li>搭建 Python 数据处理脚本：读取 Summary/consumption/parts 三张表</li>
+<li>实现核心统计：设备台数、工单分类、故障次数、配件金额</li>
+<li>输出 JSON 中间数据，验证与 PPT 手工数据的一致性</li>
+<li>用天士力 PPT 中的数据（保养 270 万、维修 113 次等）做交叉验证</li>
+</ul>
+<p><strong>需要你提供：</strong></p>
+<ul>
+<li>✅ 原始数据 Excel（已有）</li>
+<li>✅ 天士力 PPT（已有，用于验证）</li>
+<li>确认：是否有其他客户的 Excel 数据做交叉测试？</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="step">
+<span class="step-marker">2</span>
+<div class="step-body">
+<div class="step-title">第二阶段：Web 应用搭建 <span class="badge badge-green">3-5 天</span></div>
+<div class="step-text">
+<p><strong>目标：</strong>构建可交互的 Web 界面，实现"上传数据 → 自动生成报告"的完整流程。</p>
+<ul>
+<li><strong>前端：</strong>文件上传组件 + 报告预览界面 + 模块显隐开关 + 时间范围选择器</li>
+<li><strong>后端：</strong>数据解析引擎 + 统计计算模块 + 报告模板渲染</li>
+<li><strong>技术栈：</strong>Streamlit 或 Gradio（最适合 Vibe Coding，Python 全栈，AI 友好）</li>
+<li>支持导出 PDF / PPT 格式</li>
+</ul>
+<p><strong>Vibe Coding 策略：</strong></p>
+<ul>
+<li>用 Claude / ChatGPT 逐功能对话生成代码</li>
+<li>每个模块独立开发 → 逐步集成</li>
+<li>遇到问题直接描述现象给 AI，让它修复</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="step">
+<span class="step-marker">3</span>
+<div class="step-body">
+<div class="step-title">第三阶段：AI 文案生成 <span class="badge badge-orange">2-3 天</span></div>
+<div class="step-text">
+<p><strong>目标：</strong>集成 LLM，实现叙述性文案的自动生成。</p>
+<ul>
+<li><strong>自动文案（直接生成）：</strong>设备清单描述、工单统计分析、故障类型分布、保养执行率</li>
+<li><strong>AI 辅助文案（生成 + 人工审核）：</strong>故障根因分析、服务亮点总结、维保建议、ROI 综合分析</li>
+<li><strong>人工填写（系统提供输入框）：</strong>Highlight Case、保养发现的问题、单位产值、紧急情况描述</li>
+</ul>
+<p><strong>需要你提供：</strong></p>
+<ul>
+<li>齐鲁制药 PDF 的完整可编辑版本（我需要提取每页的具体文案风格和措辞）</li>
+<li>Cytiva 官方服务介绍文档（esscare/fullcare/sitecare 的标准文案）</li>
+<li>确认：AI 文案生成用哪个 LLM？（OpenAI / Claude / 国产模型？）</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="step">
+<span class="step-marker">4</span>
+<div class="step-body">
+<div class="step-title">第四阶段：报告排版与导出 <span class="badge badge-purple">2-3 天</span></div>
+<div class="step-text">
+<p><strong>目标：</strong>生成与齐鲁制药模板同等级的可视化报告。</p>
+<ul>
+<li>复刻齐鲁制药的排版风格：卡片式布局、数据图表、指标展示</li>
+<li>适配 Cytiva 业务：设备为 AKTA 系列而非称重仪器</li>
+<li>图表自动生成：工单趋势折线图、设备分布饼图、故障热力图、ROI 对比柱状图</li>
+<li>支持模块拖拽排序、显隐切换、时间范围自定义</li>
+<li>导出为 PDF（打印版）和 PPT（演示版）</li>
+</ul>
+<p><strong>需要你提供：</strong></p>
+<ul>
+<li>Cytiva Logo + 品牌色值 + 字体规范</li>
+<li>确认：是否需要适配 Cytiva 的 VI 视觉识别系统？</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="step">
+<span class="step-marker">5</span>
+<div class="step-body">
+<div class="step-title">第五阶段：测试迭代与上线 <span class="badge badge-red">2-3 天</span></div>
+<div class="step-text">
+<p><strong>目标：</strong>用真实数据全面测试，优化体验，准备上线。</p>
+<ul>
+<li>用天士力数据完整跑一遍，与手工 PPT 逐页对比</li>
+<li>边界测试：缺失数据、异常值、不同客户数据格式</li>
+<li>多客户适配测试（如果有其他客户数据）</li>
+<li>数据安全加固：上传文件加密存储、会话隔离、敏感字段脱敏</li>
+<li>用户操作手册 + 使用培训</li>
+</ul>
+<p><strong>需要你确认：</strong></p>
+<ul>
+<li>部署环境：公司内网服务器？云服务？</li>
+<li>用户权限：哪些人可以使用？是否需要登录系统？</li>
+<li>验收标准：与手工报告的一致性达到多少可接受？</li>
+</ul>
+</div>
+</div>
+</div>
+
+</div>
+
+<h2>五、关键设计决策</h2>
+
+<div class="compare">
+<div class="compare-box compare-left">
+<h3 style="color:#e65100;">天士力 PPT（现状）</h3>
+<ul>
+<li>手工制作，每份报告耗时数小时</li>
+<li>数据需要手动从 SFDC 导出 + Excel 汇总</li>
+<li>文案风格因人而异，缺乏标准化</li>
+<li>图表手工绘制，更新困难</li>
+<li>无法快速适配不同客户</li>
+</ul>
+</div>
+<div class="compare-box compare-right">
+<h3 style="color:#2e7d32;">AURA Agent（目标）</h3>
+<ul>
+<li>AI 自动生成，分钟级完成</li>
+<li>上传 Excel 自动解析，零手工统计</li>
+<li>标准化模板 + AI 文案，风格统一</li>
+<li>图表自动生成，数据实时联动</li>
+<li>统一模板 + 客户配置，一键切换</li>
+</ul>
+</div>
+</div>
+
+<h2>六、技术架构</h2>
+
+<div class="card">
+<div class="card-title">系统架构概览</div>
+<table>
+<tr><th>层级</th><th>技术选型</th><th>说明</th></tr>
+<tr><td>前端</td><td>Streamlit / Gradio</td><td>Python 全栈框架，Vibe Coding 友好，内置文件上传/表格/图表组件</td></tr>
+<tr><td>数据处理</td><td>Python + Pandas</td><td>Excel 解析、数据清洗、统计计算</td></tr>
+<tr><td>AI 文案</td><td>LLM API</td><td>故障分析、服务总结等叙述性文案生成</td></tr>
+<tr><td>报告渲染</td><td>Jinja2 + HTML/CSS</td><td>报告模板引擎，支持 PDF/PPT 导出</td></tr>
+<tr><td>PDF 导出</td><td>WeasyPrint / pdfkit</td><td>HTML → PDF 转换</td></tr>
+<tr><td>PPT 导出</td><td>python-pptx</td><td>程序化生成 PPT</td></tr>
+<tr><td>数据安全</td><td>会话隔离 + 临时存储</td><td>上传文件仅在当前会话有效，关闭后自动清除</td></tr>
+</table>
+</div>
+
+<h2>七、待讨论事项</h2>
+
+<div class="card">
+<table>
+<tr><th>#</th><th>问题</th><th>影响</th><th>建议</th></tr>
+<tr><td>1</td><td>技术框架选择：Streamlit vs Gradio vs 其他？</td><td>开发效率和部署方式</td><td>推荐 Streamlit，社区成熟、组件丰富、部署简单</td></tr>
+<tr><td>2</td><td>LLM 选择：用哪个模型生成文案？</td><td>文案质量、成本、数据安全</td><td>敏感数据建议用国内模型（如智谱），或本地部署</td></tr>
+<tr><td>3</td><td>部署环境：在哪里运行？</td><td>访问方式、数据安全</td><td>公司内网服务器，确保数据不出域</td></tr>
+<tr><td>4</td><td>报告中图表的视觉风格</td><td>专业度和品牌一致性</td><td>请提供 Cytiva 的 VI 规范或品牌色</td></tr>
+<tr><td>5</td><td>"工程师手动补充"的具体字段清单</td><td>界面设计和交互流程</td><td>基于天士力 PPT 可初步梳理，需要你确认</td></tr>
+<tr><td>6</td><td>是否需要历史报告管理功能</td><td>功能范围和存储设计</td><td>初期可不做，后续迭代</td></tr>
+</table>
+</div>
+
+<h2>八、风险与对策</h2>
+
+<div class="card">
+<table>
+<tr><th>风险</th><th>概率</th><th>影响</th><th>对策</th></tr>
+<tr>
+<td>原始数据格式不统一（不同客户导出格式不同）</td>
+<td><span class="dot dot-orange"></span>中</td>
+<td><span class="dot dot-red"></span>高</td>
+<td>设计灵活的数据映射层，支持字段别名配置</td>
+</tr>
+<tr>
+<td>AI 文案质量不稳定</td>
+<td><span class="dot dot-orange"></span>中</td>
+<td><span class="dot dot-orange"></span>中</td>
+<td>提供人工审核入口，关键文案不自动发布</td>
+</tr>
+<tr>
+<td>Vibe Coding 遇到技术瓶颈</td>
+<td><span class="dot dot-green"></span>低</td>
+<td><span class="dot dot-orange"></span>中</td>
+<td>拆解为更小的子任务，逐个突破</td>
+</tr>
+<tr>
+<td>数据安全合规问题</td>
+<td><span class="dot dot-green"></span>低</td>
+<td><span class="dot dot-red"></span>高</td>
+<td>会话级数据隔离，不持久化存储原始数据</td>
+</tr>
+</table>
+</div>
+
+<div style="text-align:center;margin:40px 0;color:#999;font-size:12px;">
+— AURA Project Plan v1.0 — Generated with AI Assistance —
+</div>
+
+</div>
+</body>
+</html>

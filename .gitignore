@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Upload temp files
+temp_upload.xlsx
+*.tmp
+
+# Data files (sensitive)
+*.xlsx
+*.xls
+*.csv
+
+# Review/test files
+test_*.py
+review_*.txt
+simple_review.txt
+check_keys.py
+fix_keys.py
+test_claude.ps1
+
+# JSON output (regenerated)
+aura_stats_output.json
+
+# Proxy files
+proxy.py
+start_proxy.bat
