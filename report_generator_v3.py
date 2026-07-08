@@ -395,6 +395,8 @@ def generate_html_report(data: dict, modules: list, manual_data: dict = None) ->
         body {{
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Microsoft YaHei', sans-serif;
             background: {BG}; color: {DARK}; line-height: 1.6; font-size: 14px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }}
         .container {{ max-width: 1000px; margin: 0 auto; padding: 32px 24px; }}
 
@@ -499,14 +501,22 @@ def generate_html_report(data: dict, modules: list, manual_data: dict = None) ->
 
         /* ═══ 打印优化 ═══ */
         @media print {{
-            body {{ background: #fff; font-size: 12px; }}
+            * {{
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }}
+            body {{ background: {BG} !important; font-size: 12px; }}
             .container {{ max-width: 100%; padding: 16px; }}
             .section {{ break-inside: avoid; box-shadow: none; border: 1px solid #eee; page-break-inside: avoid; }}
             .chart-container {{ break-inside: avoid; }}
             .header {{ box-shadow: none; }}
             .metric {{ box-shadow: none; border: 1px solid #ddd; }}
         }}
-    </style>
+    
+
+        
+               </style>
 </head>
 <body>
     <div class="container">
