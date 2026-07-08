@@ -1,38 +1,325 @@
 """
-AURA — 智能客户服务档案生成系统 v2.1
-优化：错误处理、缓存、data_editor 保存、去除未用导入
+AURA — 智能客户服务档案生成系统 v2.2
+优化：Cytiva 品牌规范、简化导出为 HTML
 """
 
 import streamlit as st
 import json
 import os
 import io
+import base64
 from datetime import datetime
 
 import pandas as pd
 import plotly.express as px
 
 from data_engine import AURADataEngine
+from report_generator_v3 import generate_html_report
+
+# ═══ 品牌色系统（参考截图分析） ═══
+# 截图分析结果：
+# 背景色: #f5f7fa / #f6f6f6 (浅灰)
+# 文字色: #1b1b1b / #18181b (深灰/黑)
+# 强调色: #83c9ff / #0068c9 (明亮蓝)
+# 图表色: #ffabab (浅红), #83c9ff (浅蓝), #daecdb (浅绿)
+# 边框色: #e0e0e1, #c9cbcd (灰色)
+
+CYTIVA_GREEN = '#00886F'
+CYTIVA_DARK = '#18181B'
+CYTIVA_LOGO_PATH = r'E:\cytiva\Cytiva Logo-horizontal\png\cytiva_logo_hz_color_pos_rgb.png'
+
+# 扩展色彩系统 - 基于参考截图
+CYTIVA_COLORS = {
+    'green': '#00886F',
+    'green_light': '#E6F7EF',
+    'green_dark': '#006B57',
+    'blue': '#0068C9',        # 参考截图中的明亮蓝
+    'blue_light': '#83C9FF',  # 参考截图中的浅蓝
+    'blue_soft': '#E3F2FD',
+    'orange': '#FF5900',
+    'orange_light': '#FFF3E0',
+    'red_light': '#FFABAB',   # 参考截图中的浅红
+    'gray': '#18181B',
+    'gray_light': '#666666',
+    'gray_border': '#E0E0E1', # 参考截图中的边框色
+    'bg': '#F5F7FA',          # 参考截图中的背景色
+    'white': '#FFFFFF',
+}
+
+# 读取 Logo base64
+def get_logo_base64():
+    try:
+        with open(CYTIVA_LOGO_PATH, 'rb') as f:
+            return base64.b64encode(f.read()).decode('utf-8')
+    except Exception:
+        return ''
 
 st.set_page_config(
-    page_title="AURA — 智能客户服务档案",
+    page_title="AURA — Cytiva 智能客户服务档案",
     page_icon="🔬",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-st.markdown("""
+# Cytiva 现代仪表盘风格 CSS
+logo_b64 = get_logo_base64()
+logo_html = f'<img src="data:image/png;base64,{logo_b64}" style="height:40px;margin-right:12px;" />' if logo_b64 else ''
+
+st.markdown(f"""
 <style>
-    .main .block-container { max-width: 1200px; padding-top: 1rem; }
-    .module-header { border-left: 4px solid #e94560; padding-left: 12px; margin-bottom: 16px; }
-    .status-badge {
-        display: inline-block; padding: 2px 10px; border-radius: 12px;
-        font-size: 12px; font-weight: 600;
-    }
-    .badge-auto { background: #c8e6c9; color: #2e7d32; }
-    .badge-review { background: #fff3e0; color: #e65100; }
-    .badge-manual { background: #ffcdd2; color: #c62828; }
-    .badge-fixed { background: #e3f2fd; color: #1565c0; }
+    /* ═══ 现代仪表盘色彩系统（基于参考截图） ═══ */
+    :root {{
+        /* 主色调 - 基于截图分析 */
+        --primary: #00886F;
+        --primary-dark: #006B57;
+        --primary-light: #E6F7EF;
+        --primary-soft: #F0FAF6;
+        
+        /* 强调色 - 截图中的蓝色系 */
+        --accent-blue: #0068C9;
+        --accent-blue-light: #83C9FF;
+        --accent-orange: #FF5900;
+        --accent-red-light: #FFABAB;
+        
+        /* 中性色 - 截图中的灰色系 */
+        --text-primary: #18181B;
+        --text-secondary: #666666;
+        --text-muted: #999999;
+        --bg-main: #F5F7FA;
+        --bg-card: #FFFFFF;
+        --border-color: #E0E0E1;
+        --border-light: #F0F0F0;
+        
+        /* 阴影 - 截图中的轻微阴影 */
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+        --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+        --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+        
+        /* 圆角 - 戟图中的圆润风格 */
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-xl: 20px;
+        
+        /* 间距 */
+        --spacing-xs: 4px;
+        --spacing-sm: 8px;
+        --spacing-md: 16px;
+        --spacing-lg: 24px;
+        --spacing-xl: 32px;
+    }}
+    
+    /* ═══ 全局样式 ═══ */
+    .stApp {{ 
+        background-color: var(--bg-main) !important;
+        color: var(--text-primary) !important;
+    }}
+    .main .block-container {{ 
+        max-width: 1200px; 
+        padding: var(--spacing-xl) var(--spacing-lg);
+        color: var(--text-primary);
+    }}
+    
+    /* ═══ 文字层级 ═══ */
+    h1, h2, h3, h4, h5, h6,
+    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {{
+        color: var(--text-primary) !important;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }}
+    .stMarkdown h1 {{ font-size: 1.875rem; margin-bottom: var(--spacing-lg); }}
+    .stMarkdown h2 {{ font-size: 1.5rem; margin-bottom: var(--spacing-md); }}
+    .stMarkdown h3 {{ font-size: 1.25rem; margin-bottom: var(--spacing-sm); }}
+    
+    p, li, span, label,
+    .stMarkdown p, .stMarkdown li, .stMarkdown span,
+    .stText, .stCaption {{
+        color: var(--text-primary) !important;
+        line-height: 1.6;
+    }}
+    
+    /* ═══ 模块标题卡片 ═══ */
+    .module-header {{ 
+        background: var(--bg-card);
+        border-left: 4px solid var(--primary); 
+        padding: var(--spacing-md) var(--spacing-lg); 
+        margin-bottom: var(--spacing-lg); 
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        box-shadow: var(--shadow-sm);
+    }}
+    .module-header h2 {{ 
+        color: var(--text-primary) !important;
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }}
+    
+    /* ═══ 状态徽章 ═══ */
+    .status-badge {{
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: var(--radius-xl);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }}
+    .badge-auto {{ background: #c8e6c9; color: #2e7d32; }}
+    .badge-review {{ background: #fff3e0; color: #e65100; }}
+    .badge-manual {{ background: #ffcdd2; color: #c62828; }}
+    .badge-fixed {{ background: #e3f2fd; color: #1565c0; }}
+    
+    /* ═══ 侧边栏 ═══ */
+    [data-testid="stSidebar"] {{
+        background-color: var(--bg-card) !important;
+        border-right: 1px solid var(--border-color);
+        padding-top: var(--spacing-md);
+    }}
+    [data-testid="stSidebar"] .stMarkdown,
+    [data-testid="stSidebar"] .stMarkdown p,
+    [data-testid="stSidebar"] .stMarkdown h1,
+    [data-testid="stSidebar"] .stMarkdown h2,
+    [data-testid="stSidebar"] .stMarkdown h3,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] .stRadio label,
+    [data-testid="stSidebar"] .stCheckbox label {{
+        color: var(--text-primary) !important;
+    }}
+    
+    /* ═══ 按钮 - 圆润现代风格 ═══ */
+    .stButton > button,
+    .stDownloadButton > button,
+    button[kind="secondary"] {{
+        background-color: var(--primary) !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: var(--radius-md);
+        padding: 10px 24px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0,136,111,0.25);
+    }}
+    .stButton > button:hover,
+    .stDownloadButton > button:hover,
+    button[kind="secondary"]:hover {{
+        background-color: var(--primary-dark) !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 4px 12px rgba(0,136,111,0.35);
+        transform: translateY(-1px);
+    }}
+    
+    /* ═══ 输入框 ═══ */
+    .stSelectbox label, .stTextInput label, .stTextArea label, .stDateInput label,
+    .stNumberInput label, .stSlider label {{
+        color: var(--text-primary) !important;
+        font-weight: 500;
+        font-size: 14px;
+    }}
+    
+    /* ═══ Expander ═══ */
+    .streamlit-expanderHeader {{
+        background-color: var(--primary-soft);
+        color: var(--text-primary) !important;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        padding: var(--spacing-sm) var(--spacing-md);
+        border: 1px solid rgba(0,136,111,0.1);
+    }}
+    .streamlit-expanderContent {{
+        background: var(--bg-card);
+        border-radius: 0 0 var(--radius-md) var(--radius-md);
+        padding: var(--spacing-md);
+        box-shadow: var(--shadow-sm);
+    }}
+    
+    /* ═══ 分割线 ═══ */
+    hr {{
+        border-color: var(--border-color) !important;
+        margin: var(--spacing-lg) 0;
+    }}
+    
+    /* ═══ 提示框 ═══ */
+    .stAlert {{
+        color: var(--text-primary) !important;
+        border-radius: var(--radius-md);
+    }}
+    
+    /* ═══ 指标卡片 - 参考截图中的现代卡片风格 ═══ */
+    [data-testid="stMetric"] {{
+        background-color: var(--bg-card);
+        padding: var(--spacing-md) var(--spacing-lg);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-light);
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s ease;
+    }}
+    [data-testid="stMetric"]:hover {{
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+    }}
+    [data-testid="stMetric"] label {{
+        color: var(--text-secondary) !important;
+        font-size: 13px;
+        font-weight: 500;
+    }}
+    [data-testid="stMetric"] [data-testid="stMetricValue"] {{
+        color: var(--primary) !important;
+        font-size: 28px;
+        font-weight: 700;
+    }}
+    
+    /* ═══ 数据表格 - 参考截图中的简洁表格 ═══ */
+    .stDataFrame {{
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border-color);
+    }}
+    
+    /* ═══ 图表容器 ═══ */
+    .stPlotlyChart {{
+        background: var(--bg-card);
+        border-radius: var(--radius-md);
+        padding: var(--spacing-md);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border-light);
+    }}
+    
+    /* ═══ Tab 标签 ═══ */
+    .stTabs [data-baseweb="tab-list"] {{
+        gap: 2px;
+        background: var(--bg-main);
+        border-radius: var(--radius-md);
+        padding: 4px;
+    }}
+    .stTabs [data-baseweb="tab"] {{
+        border-radius: var(--radius-sm);
+        padding: 8px 16px;
+        font-weight: 500;
+    }}
+    .stTabs [aria-selected="true"] {{
+        background: var(--bg-card) !important;
+        box-shadow: var(--shadow-sm);
+    }}
+    
+    /* ═══ 表单提交按钮 ═══ */
+    .stFormSubmitButton > button {{
+        background-color: var(--primary) !important;
+        color: var(--bg-card) !important;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+    }}
+    
+    /* ═══ 多列布局间距 ═══ */
+    [data-testid="stHorizontalBlock"] {{
+        gap: var(--spacing-md);
+    }}
+    
+    /* ═══ 复选框/单选框 ═══ */
+    .stCheckbox > label,
+    .stRadio > label {{
+        color: var(--text-primary) !important;
+    }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -74,7 +361,10 @@ def load_excel(file_bytes):
 
 # ── 侧边栏 ──
 with st.sidebar:
-    st.markdown("## 🔬 AURA")
+    # Cytiva Logo
+    if logo_b64:
+        st.markdown(f'<div style="text-align:center;margin-bottom:16px;"><img src="data:image/png;base64,{logo_b64}" style="width:150px;" /></div>', unsafe_allow_html=True)
+    st.markdown("## AURA")
     st.caption("AI-powered Service Report Automation")
 
     st.divider()
@@ -215,25 +505,33 @@ elif page == "📋 模块2: 设备清单":
     if not st.session_state.data:
         st.warning("请先在「数据上传」页面上传 Excel 文件。")
     else:
-        eq = st.session_state.data['module2_equipment']
+        eq = st.session_state.data.get('module2_equipment', {})
+        equipment_list = eq.get('equipment_list', [])
 
         c1, c2, c3 = st.columns(3)
-        c1.metric("设备总数", eq['total_devices'])
-        c2.metric("合同覆盖", f"{eq['contract_coverage']['covered']}台")
-        c3.metric("覆盖率", eq['contract_coverage']['coverage_rate'])
+        c1.metric("设备总数", eq.get('total_devices', 0))
+        c2.metric("合同覆盖", f"{eq.get('contract_coverage', {}).get('covered', 0)}台")
+        c3.metric("覆盖率", eq.get('contract_coverage', {}).get('coverage_rate', 'N/A'))
 
         st.subheader("设备资产全景")
         st.caption(f'{show_badge("auto")} + {show_badge("review")} | 不可隐藏', unsafe_allow_html=True)
 
-        equip_df = pd.DataFrame(eq['equipment_list']).rename(columns={
-            'installed_product': '设备序列号', 'ip_description': '设备型号',
-            'contract': '合同号', 'wo_count': '工单数',
-            'install_date': '装机日期', 'production_line': '产线', 'department': '部门',
-        })
-        st.data_editor(equip_df, use_container_width=True, num_rows="dynamic", key="equip_editor")
+        if equipment_list:
+            equip_df = pd.DataFrame(equipment_list).rename(columns={
+                'installed_product': '设备序列号', 'ip_description': '设备型号',
+                'contract': '合同号', 'wo_count': '工单数',
+                'install_date': '装机日期', 'production_line': '产线', 'department': '部门',
+            })
+            st.data_editor(equip_df, use_container_width=True, num_rows="dynamic", key="equip_editor")
+        else:
+            st.warning("⚠️ 未检测到设备数据。请确认 Excel 文件的 consumption 表中包含有效的设备信息。")
 
-        type_df = pd.DataFrame([{'型号': k, '数量': v} for k, v in eq['type_distribution'].items()])
-        st.bar_chart(type_df.set_index('型号'))
+        type_dist = eq.get('type_distribution', {})
+        if type_dist:
+            type_df = pd.DataFrame([{'型号': k, '数量': v} for k, v in type_dist.items()])
+            st.bar_chart(type_df.set_index('型号'))
+        else:
+            st.info("暂无设备型号分布数据。")
 
         st.divider()
         st.subheader("设备使用年限分布")
@@ -384,6 +682,64 @@ elif page == "🔧 模块4: 故障分析":
             st.session_state.manual_data['highlight_cases'] = edited_hl.to_dict('records')
             st.success("✅ Highlight Case 已保存")
 
+        # AI 故障分析
+        st.divider()
+        st.subheader("🤖 AI 故障分析")
+
+        from llm_service import create_llm_service
+        llm = create_llm_service()
+
+        if llm is None:
+            st.info("💡 LLM 服务未配置。请在 `.streamlit/secrets.toml` 中配置 LLM_API_KEY。")
+        else:
+            c1, c2 = st.columns(2)
+            with c1:
+                if st.button("🚀 AI 生成故障分析", type="primary", use_container_width=True, key="m4_ai_gen"):
+                    with st.spinner("AI 正在分析故障数据..."):
+                        try:
+                            ai_fault = llm.generate_fault_analysis(fault)
+                            st.session_state.manual_data['ai_fault_analysis_draft'] = ai_fault
+                            st.success("✅ AI 故障分析生成完成！请在下方审核并保存。")
+                        except Exception as e:
+                            st.error(f"❌ AI 生成失败: {str(e)}")
+            with c2:
+                if st.button("🔄 重新生成", use_container_width=True, key="m4_ai_regenerate"):
+                    with st.spinner("AI 正在重新分析..."):
+                        try:
+                            ai_fault = llm.generate_fault_analysis(fault)
+                            st.session_state.manual_data['ai_fault_analysis_draft'] = ai_fault
+                            st.success("✅ AI 故障分析已更新！请在下方审核并保存。")
+                        except Exception as e:
+                            st.error(f"❌ AI 生成失败: {str(e)}")
+
+            # 人工审核、编辑、保存
+            ai_draft = st.session_state.manual_data.get('ai_fault_analysis_draft', '')
+            if ai_draft:
+                st.markdown("**AI 分析结果（可编辑）：**")
+                edited_ai_fault = st.text_area(
+                    "编辑 AI 故障分析",
+                    value=ai_draft,
+                    height=200,
+                    key="m4_ai_edit",
+                    help="AI 生成的内容仅供参考，请根据实际情况修改后保存"
+                )
+                c1, c2 = st.columns(2)
+                with c1:
+                    if st.button("💾 保存故障分析", type="primary", use_container_width=True, key="m4_ai_save"):
+                        st.session_state.manual_data['ai_fault_analysis'] = edited_ai_fault
+                        st.success("✅ 故障分析已保存！")
+                with c2:
+                    if st.button("↩️ 恢复原内容", use_container_width=True, key="m4_ai_restore"):
+                        original = st.session_state.manual_data.get('ai_fault_analysis', '')
+                        st.session_state.manual_data['ai_fault_analysis_draft'] = original
+                        st.rerun()
+
+            # 显示已保存的内容
+            saved_fault = st.session_state.manual_data.get('ai_fault_analysis', '')
+            if saved_fault and not ai_draft:
+                st.markdown("**已保存的故障分析：**")
+                st.markdown(saved_fault)
+
 
 # ═══════════════════════════════════════════
 # 模块5: 维护保养
@@ -454,6 +810,64 @@ elif page == "🛡️ 模块5: 维护保养":
         st.subheader("设备维护保养建议与优化方案")
         st.caption(f'{show_badge("manual")} | 可隐藏', unsafe_allow_html=True)
 
+        # AI 维保建议生成
+        from llm_service import create_llm_service
+        llm = create_llm_service()
+
+        if llm is None:
+            st.info("💡 LLM 服务未配置。请在 `.streamlit/secrets.toml` 中配置 LLM_API_KEY。")
+        else:
+            c1, c2 = st.columns(2)
+            with c1:
+                if st.button("🚀 AI 生成维保建议", type="primary", use_container_width=True, key="m5_ai_gen"):
+                    with st.spinner("AI 正在分析维保数据..."):
+                        try:
+                            ai_advice = llm.generate_maintenance_advice(maint)
+                            st.session_state.manual_data['ai_maintenance_draft'] = ai_advice
+                            st.success("✅ AI 维保建议生成完成！请在下方审核并保存。")
+                        except Exception as e:
+                            st.error(f"❌ AI 生成失败: {str(e)}")
+            with c2:
+                if st.button("🔄 重新生成", use_container_width=True, key="m5_ai_regenerate"):
+                    with st.spinner("AI 正在重新分析..."):
+                        try:
+                            ai_advice = llm.generate_maintenance_advice(maint)
+                            st.session_state.manual_data['ai_maintenance_draft'] = ai_advice
+                            st.success("✅ AI 维保建议已更新！请在下方审核并保存。")
+                        except Exception as e:
+                            st.error(f"❌ AI 生成失败: {str(e)}")
+
+        # AI 生成内容审核与编辑
+        ai_draft = st.session_state.manual_data.get('ai_maintenance_draft', '')
+        if ai_draft:
+            st.markdown("**AI 维保建议（可编辑）：**")
+            edited_ai_advice = st.text_area(
+                "编辑 AI 维保建议",
+                value=ai_draft,
+                height=200,
+                key="m5_ai_edit",
+                help="AI 生成的内容仅供参考，请根据实际情况修改后保存"
+            )
+            c1, c2 = st.columns(2)
+            with c1:
+                if st.button("💾 保存维保建议", type="primary", use_container_width=True, key="m5_ai_save"):
+                    st.session_state.manual_data['ai_maintenance_advice'] = edited_ai_advice
+                    st.success("✅ 维保建议已保存！")
+            with c2:
+                if st.button("↩️ 恢复原内容", use_container_width=True, key="m5_ai_restore"):
+                    original = st.session_state.manual_data.get('ai_maintenance_advice', '')
+                    st.session_state.manual_data['ai_maintenance_draft'] = original
+                    st.rerun()
+
+        # 显示已保存的 AI 维保建议
+        saved_advice = st.session_state.manual_data.get('ai_maintenance_advice', '')
+        if saved_advice and not ai_draft:
+            st.markdown("**已保存的维保建议：**")
+            st.markdown(saved_advice)
+
+        # 手动填写区域
+        st.divider()
+        st.markdown("**手动填写维保计划**")
         with st.form("maintenance_plan"):
             dm = st.text_area("日常维护建议", value=st.session_state.manual_data.get('daily_maintenance', ''), height=100, key="m5_dm", help="引用 TS 标准维护文件")
             np = st.text_area("下一年度专项保养计划", value=st.session_state.manual_data.get('next_year_plan', ''), height=150, key="m5_np")
@@ -715,42 +1129,25 @@ elif page == "📄 生成报告":
 
         st.subheader("选择导出模块")
         vis = st.session_state.module_visibility
-        module_names = {f'module{i}': f'模块{i}: {n}' for i, n in
-            [(1,'服务介绍'),(2,'设备清单'),(3,'服务总览'),(4,'故障分析'),(5,'维护保养'),(6,'ROI'),(7,'总结')]}
+        module_names = {f'module{i}': n for i, n in
+            [(1,'服务介绍'),(2,'设备清单'),(3,'服务总览'),(4,'故障分析'),(5,'维护保养'),(6,'投资回报分析'),(7,'服务亮点总结')]}
 
         modules_to_export = []
         for key, name in module_names.items():
             if vis.get(key, True) and st.checkbox(name, value=True, key=f"export_{key}"):
                 modules_to_export.append(name)
 
-        export_format = st.selectbox("导出格式", ["PDF", "PPT", "HTML", "JSON"])
-
+        # 只保留 HTML 导出
         st.divider()
 
         if st.button("🚀 生成报告", type="primary", use_container_width=True):
             with st.spinner("正在生成报告..."):
-                if export_format == "JSON":
-                    json_str = json.dumps(st.session_state.data, ensure_ascii=False, indent=2, default=str)
-                    st.download_button("📥 下载 JSON", data=json_str,
-                        file_name=f"aura_report_{datetime.now().strftime('%Y%m%d')}.json", mime="application/json")
-                    st.success("✅ JSON 报告已生成！")
-                else:
-                    st.info(f"{export_format} 导出功能将在后续版本实现。")
+                try:
+                    html_content = generate_html_report(st.session_state.data, modules_to_export, st.session_state.manual_data)
+                    st.download_button("📥 下载 HTML 报告", data=html_content,
+                        file_name=f"aura_report_{datetime.now().strftime('%Y%m%d')}.html", mime="text/html")
+                    st.success("✅ HTML 报告已生成！可在浏览器中打开后按 Ctrl+P 打印为 PDF。")
+                except Exception as e:
+                    st.error(f"❌ 报告生成失败: {str(e)}")
 
-        st.divider()
-        st.subheader("快速导出")
 
-        c1, c2 = st.columns(2)
-        with c1:
-            if st.button("📥 导出完整 JSON"):
-                json_str = json.dumps(st.session_state.data, ensure_ascii=False, indent=2, default=str)
-                st.download_button("下载 JSON", data=json_str,
-                    file_name=f"aura_stats_{datetime.now().strftime('%Y%m%d')}.json", mime="application/json", key="dl_json")
-        with c2:
-            if st.button("📥 导出设备清单 Excel"):
-                if st.session_state.data:
-                    buf = io.BytesIO()
-                    pd.DataFrame(st.session_state.data['module2_equipment']['equipment_list']).to_excel(buf, index=False, engine='openpyxl')
-                    st.download_button("下载 Excel", data=buf.getvalue(),
-                        file_name=f"equipment_list_{datetime.now().strftime('%Y%m%d')}.xlsx",
-                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_excel")
